@@ -76,7 +76,7 @@ function viewDlg(id, kept) {
 /* ---------- 차례 고르기 ---------- */
 const turnView = () => `<div class="tiles">${(S.live.turn === 'rest' ? calmKids() : S.live.who.filter(i => box.students.has(i))).map(i => `<button type="button" class="tile" data-kid="${esc(i)}">${turnFace(i)}<b>${esc(seen(box.students.get(i).alias))}${lookDone(i) ? ' <i class="ok" aria-label="돌아보기 마침">✓</i>' : oxDone(i) || acDone(i) ? ' <i class="ok" aria-label="답함">✓</i>' : ''}${calmTag(i)}</b></button>`).join('')}</div>`;
 const turnBtn = () => (S.live.who?.length > 1 && box.students.has(S.live.kid)) ? `<button type="button" class="line turn" data-s="turn">${turnFace(S.live.kid)}<span>${esc(seen(box.students.get(S.live.kid).alias))} 차례</span></button>` : '';
-function takeTurn(id) { const L = S.live, rest = L.turn === 'rest'; stopAuto(); hush(); Object.assign(L, { kid: id, turn: false, strip: [], page: 0, model: false }); const g = shown() === 'game' && L.game; if (g && !g.right) deal(g); if (shown() === 'ox') oxTurn(id); if (shown() === 'check') ckTurn(); if (shown() === 'act') acTurn(); if (rest && !calmNow()) return calmStart(); paintShow(false); tell(`${box.students.get(id)?.alias || ''} 차례예요${calmNow() ? `. ${calmSay(calmNow())}` : g && !g.right ? `. ${askText(g)}` : shown() === 'first' ? `. ${planSay()}` : shown() === 'look' ? `. ${lookSay()}` : shown() === 'day' ? `. ${ttSay()}` : shown() === 'guess' ? `. ${gsSay()}` : shown() === 'check' ? `. ${ckSay()}` : shown() === 'pal' ? `. ${plSay()}` : shown() === 'ox' ? `. ${oxSay()}` : shown() === 'act' ? `. ${acSay()}` : shown() === 'clip' ? `. ${clSay()}` : ''}`); } // 문제를 풀던 가운데 바뀌면 새로 섞어 낸다
+function takeTurn(id) { const L = S.live, rest = L.turn === 'rest'; stopAuto(); hush(); Object.assign(L, { kid: id, turn: false, strip: [], page: 0, model: false }); L.skPick = ''; const k = L.item ? itemKind(L.item) : '', g = k === 'game' && L.game; if (g && !g.right) deal(g); if (k === 'ox') oxTurn(id); if (k === 'check') ckTurn(); if (k === 'act') acTurn(); if (rest && !calmNow()) return calmStart(); paintShow(false); tell(`${box.students.get(id)?.alias || ''} 차례예요${calmNow() ? `. ${calmSay(calmNow())}` : skIs() ? `. ${skSay()}` : g && !g.right ? `. ${askText(g)}` : shown() === 'first' ? `. ${planSay()}` : shown() === 'look' ? `. ${lookSay()}` : shown() === 'day' ? `. ${ttSay()}` : shown() === 'guess' ? `. ${gsSay()}` : shown() === 'check' ? `. ${ckSay()}` : shown() === 'pal' ? `. ${plSay()}` : shown() === 'ox' ? `. ${oxSay()}` : shown() === 'act' ? `. ${acSay()}` : shown() === 'clip' ? `. ${clSay()}` : ''}`); } // 문제를 풀던 가운데 바뀌면 새로 섞어 낸다
 
 /* ---------- 의사소통판을 나누어 보이기 ---------- */
 // 칸을 n개씩 나눈다. 가린 칸도 자리를 차지하게 두어 다시 보일 때 자리가 바뀌지 않는다
@@ -90,7 +90,7 @@ let scanT = 0, scanAt = -1, scanLap = 0, scanBy = false;
 const LAPS = 3, scanning = () => !!S.live && !S.live.turn && !S.live.model && !$('show').hidden && nowView().scan;
 // 켜질 것들. 선생님이 누르는 단추는 뺀다
 function scanList() {
-  const q = s => [...$('show').querySelectorAll(s)].filter(b => !b.disabled && b.offsetWidth && !/^(draw|plain|real|stop|reset|turn|time-.*)$/.test(b.dataset.s || '')), home = [...q('.top [data-s=home]'), ...q('.top [data-s=rest]')]; // 쉬고 싶어요는 늘 맨 끝에 켜진다
+  const q = s => [...$('show').querySelectorAll(s)].filter(b => !b.disabled && b.offsetWidth && !b.classList.contains('hold') && !/^(draw|plain|real|stop|reset|turn|time-.*)$/.test(b.dataset.s || '')), home = [...q('.top [data-s=home]'), ...q('.top [data-s=rest]')]; // 쉬고 싶어요는 늘 맨 끝에 켜진다
   if (shown() === 'board' && !S.live.turn) return [...q('.board button'), ...q('[data-s=more]'), ...(S.live.strip.length ? q('.strip button') : []), ...home];
   const b = q('.body button'); if (shown() === 'first') return [...b, ...home]; return [...b.filter(x => x.classList.contains('main')), ...b.filter(x => !x.classList.contains('main')), ...home];
 }
@@ -98,7 +98,7 @@ const scanOff = () => { clearTimeout(scanT); scanAt = -1; for (const b of $('sho
 // 화면이 바뀌거나 하나를 고른 뒤에는 잠깐 쉬고 처음부터 다시 켠다
 function scanSet() {
   scanOff(); scanLap = 0; const on = scanning(); $('show').classList.toggle('scan', on); if (!on) return;
-  if ($('show').contains(document.activeElement) && document.activeElement.id !== 'endB') document.activeElement.blur(); scanT = setTimeout(scanNext, Math.max(700, nowView().gap * 1000));
+  if ($('show').contains(document.activeElement) && !document.activeElement.classList.contains('hold')) document.activeElement.blur(); scanT = setTimeout(scanNext, Math.max(700, nowView().gap * 1000));
 }
 function scanNext() {
   if (!scanning() || clBusy(S.live)) return scanOff(); const l = scanList(), i = scanAt + 1; scanOff(); if (!l.length) return void (scanT = setTimeout(scanNext, 1000));
@@ -110,8 +110,8 @@ function scanPress() {
   if (!b && !rest) return; tap = { t, k: '', top: null }; if (rest) return scanSet();
   scanOff(); scanBy = true; try { b.click(); } finally { scanBy = false; } if (S.live) scanSet();
 }
-// 화면 어디를 눌러도 고른 것으로 본다. 끝내기, 차례 바꾸기, 선생님이 보여 주기, 그리기 단추만 바로 누를 수 있다
-const direct = e => !!e.target.closest?.('#endB,[data-s=turn],[data-s=model],[data-s=draw],[data-s=plain],[data-s=stop],[data-s^=time-]');
+// 화면 어디를 눌러도 고른 것으로 본다. 끝내기, 스티커 주기와 스티커판 열기, 차례 바꾸기, 선생님이 보여 주기, 그리기 단추만 바로 누를 수 있다
+const direct = e => !!e.target.closest?.('.hold,[data-s=turn],[data-s=skopen],[data-s=model],[data-s=draw],[data-s=plain],[data-s=stop],[data-s^=time-]');
 $('show').addEventListener('pointerdown', e => { if (scanning() && !direct(e) && e.isPrimary && e.button === 0) scanPress(); });
 $('show').addEventListener('click', e => { if (scanning() && !scanBy && !direct(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
 for (const type of ['keydown', 'keyup']) document.addEventListener(type, e => { if ((e.key !== 'Enter' && e.key !== ' ') || !scanning() || direct(e)) return; e.preventDefault(); e.stopPropagation(); if (type === 'keydown' && !e.repeat) scanPress(); }, true);

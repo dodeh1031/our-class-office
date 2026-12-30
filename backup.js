@@ -2,7 +2,7 @@
 // 불러올 때는 파일을 믿지 않고 모양을 하나씩 확인하며, 지금 앱에만 있는 내용은 지우지 않는다
 const APP = 'our-class-office', MARK = 1, DAY = 864e5;
 const PACKS = [['kids', '학생 카드와 수업 기록, 한 주 소식, 학기말 평가', ['students', 'logs', 'news', 'terms']], ['notes', '지식그물 노트와 그림', ['saved', 'pics']], ['talk', '대화와 단톡방', ['chats', 'rooms']], ['crew', '직원과 수첩', ['staff', 'notes']], ['set', '수업 화면 설정과 저장한 수업, 영상의 단계', ['prefs', 'sets', 'clips']]];
-const KEEPPREF = ['class', 'logs', 'day']; // 컴퓨터 폴더 주소와 기록할 수업은 넣지 않는다
+const KEEPPREF = ['class', 'logs', 'day', 'stkNow']; // 컴퓨터 폴더 주소와 기록할 수업은 넣지 않는다
 const nap = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- 파일 만들기 ---------- */
@@ -58,7 +58,7 @@ const SHAPE = {
   saved: { staff: 's', kind: 's', title: 's!', text: 's!', sum: 's', tags: 'a', kids: 'a', mask: 'a', at: 'n!', up: 'n', h: 's', from: 's', demo: 'b' },
   staff: { name: 's', job: 's', prompt: 's', hi: 's', ask: 'a', art: 's', brain: 's', auto: 's', off: 'b', at: 'n' },
   chats: { up: 'n' }, rooms: { title: 's!', staff: 'a!', at: 'n', up: 'n' }, pics: { w: 's!', pic: 's', svg: 's!', at: 'n' },
-  logs: { at: 'n!', up: 'n', topic: 's!', notes: 'a' }, news: { at: 'n!' }, terms: {}, sets: { name: 's!', at: 'n!', up: 'n' }, clips: { name: 's!', dur: 'n!', up: 'n' }, prefs: { set: 's', ids: 'a', who: 'a', voice: 's', tale: 'b', day: 'b', first: 'b', look: 'b', guess: 'b', check: 'b', pal: 'b', ox: 'b', ask: 'a', names: 'b', faces: 'b', gap: 's', share: 'b', words: 'b' }
+  logs: { at: 'n!', up: 'n', topic: 's!', notes: 'a' }, news: { at: 'n!' }, terms: {}, sets: { name: 's!', at: 'n!', up: 'n' }, clips: { name: 's!', dur: 'n!', up: 'n' }, prefs: { set: 's', ids: 'a', who: 'a', voice: 's', tale: 'b', day: 'b', first: 'b', stick: 'b', look: 'b', guess: 'b', check: 'b', pal: 'b', ox: 'b', ask: 'a', names: 'b', faces: 'b', gap: 's', share: 'b', words: 'b' }
 };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x), goodId = id => /^[\w.~:@+-]{1,200}$/.test(id) && !/^(\.{1,2}|__proto__|constructor|prototype)$/.test(id);
 const strs = a => a.filter(x => typeof x === 'string'), OKTYPE = { s: x => typeof x === 'string', a: Array.isArray, n: x => Number.isFinite(x) && Math.abs(x) < 8e15, b: x => typeof x === 'boolean' };
@@ -74,7 +74,7 @@ function fit(k, id, d) {
   }
   if (k === 'students' && isObj(d.view)) o.view = shape({ pick: 's', pace: 's', gap: 's', cells: 's', many: 's', size: 's', voice: 's', face: 's' }, d.view);
   if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.plan)) { const p = cleanPlan(shape({ a: 's', b: 's', am: 's', bm: 's' }, d.plan)); if (p.a && p.b) o.plan = p; }
-  if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.rest)) o.rest = cleanCalm(d.rest);
+  if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.rest)) o.rest = cleanCalm(d.rest); if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.stk)) o.stk = cleanSk(d.stk); if (k === 'prefs' && id === 'stkNow') return cleanSkNow(d);
   if (k === 'students' && cleanSup(d.sup)) o.sup = cleanSup(d.sup);
   if (k === 'students' && isObj(d.day)) { const t = cleanTT(d.day); if (t.rows.length) o.day = t; }
   if (k === 'prefs' && id === 'class' && isObj(d.gset)) o.gset = cleanGs(d.gset); if (k === 'prefs' && id === 'class' && isObj(d.pset)) o.pset = cleanPset(d.pset); if (k === 'prefs' && id === 'class' && isObj(d.ckset)) o.ckset = cleanCk(d.ckset); if (k === 'prefs' && id === 'class' && cleanOx(d.oxq).length) o.oxq = cleanOx(d.oxq);

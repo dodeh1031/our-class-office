@@ -39,8 +39,8 @@ function planClick({ s, p: k }) {
 // 끝나는 시각으로 세므로 창이 잠깐 멈추거나 앱이 새 판으로 바뀌어도 어긋나지 않는다
 let timeT = 0;
 function timeRun() {
-  clearTimeout(timeT); if (!calmOn() && !Object.values(S.live?.plan || {}).some(x => x.end && (!x.over || x.say))) return;
-  timeT = setTimeout(() => { timeTick(); calmTick(); timeRun(); }, 500);
+  clearTimeout(timeT); if (!calmOn() && !skTiming() && !Object.values(S.live?.plan || {}).some(x => x.end && (!x.over || x.say))) return;
+  timeT = setTimeout(() => { timeTick(); calmTick(); skTick(); timeRun(); }, 500);
 }
 function timeTick() {
   const L = S.live, key = planKey(), here = shown() === 'first' && !L.turn; if (mode === 'load') return;
@@ -50,8 +50,9 @@ function timeTick() {
     if (!x.over && !x.soon && left <= 6e4 && x.len > 12e4) { x.soon = true; if (here && k === key) tell('1분 남았어요.'); }
     if (x.say && !L.auto && !L.tale?.busy && !L.guess?.busy && !L.check?.busy && !plBusy(L) && !clBusy(L)) { x.say = false; tell(`${k !== 'all' && L.who?.length > 1 && box.students.has(k) ? box.students.get(k).alias + ', ' : ''}시간이 다 되었어요.`); } // 이어 보기나 영상, 그리는 중이면 끝난 뒤에 말한다
   }
-  const x = L.plan?.[key]; for (const el of [$('tmBig'), $('tmTop')]) if (el && x?.end) { const t = leftSay(x); el.querySelector('.pie').outerHTML = pieSvg(leftOf(x) / x.len); if (el.lastChild.textContent !== t) { el.lastChild.textContent = t; el.setAttribute('aria-label', t); } }
+  const x = L.plan?.[key]; if (x?.end) for (const el of [$('tmBig'), $('tmTop')]) timeDraw(el, x);
 }
+function timeDraw(el, x) { if (!el) return; const t = leftSay(x); el.querySelector('.pie').outerHTML = pieSvg(leftOf(x) / x.len); if (el.lastChild.textContent !== t) { el.lastChild.textContent = t; el.setAttribute('aria-label', t); } }
 function paintTag() { const old = $('tmTop'), t = timeTag(); if (old && t) old.outerHTML = t; }
 
 /* ---------- 수업 화면에 넣기 ---------- */

@@ -112,7 +112,7 @@ function ckRead(text, l) {
   return l.map((x, i) => { const t = gsOne(text, `말 ${i + 1}`), v = x.l.find(k => t.replace(/[\s.“”‘’"']/g, '').startsWith(GSQ.color.opts[k][0])); return v && { w: x.w, q: x.q, r: x.r, no: x.no, v, ok: v === x.r, why: gsOne(text, `까닭 ${i + 1}`).slice(0, 60) }; }).filter(Boolean);
 }
 async function ckAsk() {
-  const L = S.live, g = L?.check; if (!g || g.busy || g.st !== 'start') return; ckDrop(); hush(); const ctl = ckCtl = new AbortController(), here = () => S.live === L && L.check === g && L.item === 'check' && !L.turn && !calmNow(); let l = [], bad = null;
+  const L = S.live, g = L?.check; if (!g || g.busy || g.st !== 'start') return; ckDrop(); hush(); const ctl = ckCtl = new AbortController(), here = () => S.live === L && L.check === g && L.item === 'check' && !L.turn && !calmNow() && !skIs(); let l = [], bad = null;
   Object.assign(g, { busy: true, err: '' }); paintShow();
   try { const sample = await sampleP; if (!sample) throw { code: 'none' }; const { text } = await sample(ckPrompt(g.l), { ...BRAIN.swift.opt, cache: false, signal: ctl.signal }); l = ckRead(text, g.l); if (!l.length) throw { code: 'empty_completion' }; } catch (e) { bad = e; }
   if (ckCtl !== ctl) return; ckCtl = null; g.busy = false; if (L.check !== g) return;

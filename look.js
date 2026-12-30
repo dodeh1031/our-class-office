@@ -49,7 +49,7 @@ function lookOut(L) {
 const lookKey = () => box.students.has(S.live.kid) ? S.live.kid : 'all', lookSt = () => (S.live.look ||= {})[lookKey()] ||= { at: 0, ans: {}, pick: null };
 // 오늘 한 활동. 이 수업에서 연 것과 화면 밖에서 한 것
 function lookActs() {
-  const L = S.live, m = new Map(); for (const i of new Set(L.seen || [])) { if (i === 'look' || i === 'first' || i === 'day' || !itemKind(i)) continue; const t = i === 'tale' ? box.saved.get(L.tale?.note)?.title || '이야기 만들기' : itemTitle(i); m.set(t, tilePic(i)); }
+  const L = S.live, m = new Map(); for (const i of new Set(L.seen || [])) { if (i === 'look' || i === 'first' || i === 'stick' || i === 'day' || !itemKind(i)) continue; const t = i === 'tale' ? box.saved.get(L.tale?.note)?.title || '이야기 만들기' : itemTitle(i); m.set(t, tilePic(i)); }
   for (const w of didToday()) if (!m.has(w)) m.set(w, symOf(w)); return [...m].slice(-6);
 }
 const lookQs = () => lookAsks().filter(q => q !== 'best' || lookActs().length > 1);

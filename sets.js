@@ -1,7 +1,7 @@
 // 저장한 수업. 오늘 고른 활동과 그 활동의 설정에 이름을 붙여 두었다가 한 번에 다시 준비한다. Claude를 부르지 않는다
 // 문서 하나가 수업 하나다: { name, at, up, c: { on: [켜 둔 활동], ids: [자료와 놀이], tt: [그 제목], ask, gset, pset, ckset, oxq, plan: 켜 둔 활동의 설정, who: [함께 쓰는 학생] } }
 // 설정은 켜 둔 활동의 것만 넣는다. 그래서 불러와도 다른 활동의 설정과 목소리, 이름 보이기는 그대로다. who가 없으면 그날 고른 학생을 그대로 둔다
-const LSMAX = 30, LSNAME = 30, LSON = ['day', 'first', 'tale', 'pal', 'guess', 'check', 'ox', 'look'];
+const LSMAX = 30, LSNAME = 30, LSON = ['day', 'first', 'stick', 'tale', 'pal', 'guess', 'check', 'ox', 'look'];
 // 수업안에 나오는 준비를 한 번에 하는 단추. has: 단추 아래에 적는 말, pick: 학생을 골라 두면 좋은 수업인지, c: 저장할 내용
 const LSPRE = {
   ai: { name: '첫 AI 수업', has: () => `AI 친구 만들기와 ○× 질문 ${OXAI.length}개`, c: () => ({ on: ['pal', 'ox'], oxq: OXAI.map(x => ({ ...x })), who: [] }) },
@@ -14,7 +14,8 @@ const LSKEY = [
   ['pal', 'pset', x => isObj(x) ? cleanPset(x) : null, x => x.names.length, () => 'AI 친구에 더 넣은 이름'],
   ['check', 'ckset', x => isObj(x) ? cleanCk(x) : null, x => x.own.length, x => `AI 말 확인하기에 직접 쓴 말 ${x.own.length}개`],
   ['ox', 'oxq', x => cleanOx(x), x => x.length, x => `○× 질문 ${x.length}개`],
-  ['first', 'plan', x => (p => p.a && p.b ? p : null)(cleanPlan(isObj(x) && typeof x.a === 'string' && typeof x.b === 'string' ? x : null)), () => true, () => '반 전체의 먼저, 나중에 판']
+  ['first', 'plan', x => (p => p.a && p.b ? p : null)(cleanPlan(isObj(x) && typeof x.a === 'string' && typeof x.b === 'string' ? x : null)), () => true, () => '반 전체의 먼저, 나중에 판'],
+  ['stick', 'stk', x => cleanSk(x), x => skTyped(x), () => '반 전체의 스티커판']
 ];
 const lsFull = x => Array.isArray(x) ? x.length > 0 : !!x, lsEq = (a, b) => canon(lsFull(a) ? a : null) === canon(lsFull(b) ? b : null);
 const lsTidy = t => typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, LSNAME).trim() : '';
@@ -29,7 +30,7 @@ function cleanSet(x) {
   return o.on.length || o.ids.length ? o : null;
 }
 // 지금 오늘 수업에 넣은 것
-const lsNow = (c = cls()) => cleanSet({ ...c, on: LSON.filter(k => c[k] && (k !== 'day' || ttHas('all') || ttKids().length) && (k !== 'first' || c.plan || planKids())), ids: c.ids.filter(itemKind), tt: c.ids.filter(itemKind).map(itemTitle), who: undefined, ask: lookAsks(), gset: gsSet(), pset: plSet(), ckset: ckSet() });
+const lsNow = (c = cls()) => cleanSet({ ...c, on: LSON.filter(k => c[k] && (k !== 'day' || ttHas('all') || ttKids().length) && (k !== 'first' || c.plan || planKids())), ids: c.ids.filter(itemKind), tt: c.ids.filter(itemKind).map(itemTitle), who: undefined, ask: lookAsks(), gset: gsSet(), pset: plSet(), ckset: ckSet(), stk: skOf('all') });
 const lsAll = () => [...box.sets].map(([id, d]) => ({ id, name: d.name, at: d.at || 0, c: cleanSet(d.c) })).filter(x => x.c).sort((a, b) => b.at - a.at);
 // 불러온 수업. 활동을 넣거나 빼면 더는 그 수업이 아니다. 질문처럼 설정만 고친 것은 같은 수업이다
 function lsCur() {
@@ -37,8 +38,8 @@ function lsCur() {
   return { id, name: d.name, c, same: lsEq(c.on, now.on) && ids.length === now.ids.length && ids.every(i => now.ids.includes(i)), moved: LSKEY.some(([k, key]) => c.on.includes(k) && (key in c || k === 'ox') && !lsEq(c[key], now[key])) };
 }
 const lsTitle = () => (x => x?.same ? x.name : '')(lsCur());
-const lsMore = (c, k) => k === 'ox' ? c.oxq ? `질문 ${c.oxq.length}개` : '말로 묻기' : k === 'look' && c.ask ? `물어볼 것 ${c.ask.length}개` : k === 'guess' && c.gset ? c.gset.how === 'mind' ? '마음속으로 정하기' : '그림에서 고르기' : k === 'check' && c.ckset ? c.ckset.how === 'ai' ? '진짜 AI가 짐작한 말' : '연습 로봇의 말' : k === 'pal' && c.pset ? `학생이 고를 것 ${c.pset.ask.length}가지` : k === 'first' && c.plan ? `먼저 ${c.plan.a}, 나중에 ${c.plan.b}` : k === 'day' ? '그날의 일과표가 나옵니다' : '';
-const lsParts = c => { const f = k => c.on.includes(k) ? [[itemTitle(k), lsMore(c, k)]] : []; return [...f('day'), ...f('first'), ...c.ids.map((i, n) => [itemKind(i) ? itemTitle(i) : c.tt[n] || '이름 없는 자료', itemKind(i) ? '' : '지금은 쓸 수 없는 자료']), ...['tale', 'pal', 'guess', 'check', 'ox', 'look'].flatMap(f)]; };
+const lsMore = (c, k) => k === 'ox' ? c.oxq ? `질문 ${c.oxq.length}개` : '말로 묻기' : k === 'look' && c.ask ? `물어볼 것 ${c.ask.length}개` : k === 'guess' && c.gset ? c.gset.how === 'mind' ? '마음속으로 정하기' : '그림에서 고르기' : k === 'check' && c.ckset ? c.ckset.how === 'ai' ? '진짜 AI가 짐작한 말' : '연습 로봇의 말' : k === 'pal' && c.pset ? `학생이 고를 것 ${c.pset.ask.length}가지` : k === 'first' && c.plan ? `먼저 ${c.plan.a}, 나중에 ${c.plan.b}` : k === 'stick' && c.stk ? `${c.stk.n}칸, ${c.stk.rule}` : k === 'day' ? '그날의 일과표가 나옵니다' : '';
+const lsParts = c => { const f = k => c.on.includes(k) ? [[itemTitle(k), lsMore(c, k)]] : []; return [...f('day'), ...f('first'), ...f('stick'), ...c.ids.map((i, n) => [itemKind(i) ? itemTitle(i) : c.tt[n] || '이름 없는 자료', itemKind(i) ? '' : '지금은 쓸 수 없는 자료']), ...['tale', 'pal', 'guess', 'check', 'ox', 'look'].flatMap(f)]; };
 const lsLine = c => lsParts(c).map(([t, m]) => t + (/^(질문|말로|지금은)/.test(m) ? ` (${m})` : '')).join(', ');
 
 /* ---------- 수업 화면 위쪽 칸 ---------- */

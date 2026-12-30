@@ -40,7 +40,7 @@ function calmView() {
 }
 function calmPaint() { paintShow(false); if (!scanning()) ($('calmP') || $('show').querySelector('.body [data-s=calmgo]'))?.focus({ preventScroll: true }); }
 // 쉬는 동안에는 이 학생의 활동 시간도 멈춘다. 여럿이 함께 보는 반 전체 판의 시간은 그대로 간다
-function planPause() { const k = planKey(), x = S.live.plan?.[k]; if (!x?.end || x.over || k === 'all' && calmMany()) return ''; x.hold = leftOf(x); return k; }
+function planPause() { const k = planKey(), x = S.live.plan?.[k]; if (!x?.end || x.over || x.hold != null || k === 'all' && calmMany()) return ''; x.hold = leftOf(x); return k; }
 function planGo(k) { const x = S.live.plan?.[k]; if (x?.hold == null) return; x.end = Date.now() + x.hold; delete x.hold; }
 // 하던 것의 이름과 그림. 일과표와 먼저 나중에 판에서는 화면 이름이 아니라 그때 할 일을 쓴다
 function calmWhat() {
@@ -59,7 +59,7 @@ function calmStart() {
 const CALMSKIP = 10, calmEntry = (k, r) => { const s = r.had + Math.round((Math.min(Date.now(), r.end) - r.at) / 1000); return s < CALMSKIP ? null : { k, t: r.t, m: r.m, s, h: r.h }; };
 const calmOut = L => [...(L?.rests || []), ...Object.entries(L?.rest || {}).map(([k, r]) => calmEntry(k, r)).filter(Boolean)].filter(x => x.k === 'all' || box.students.has(x.k));
 // 돌아왔을 때 하던 활동에 맞는 말
-function kindSay() { const L = S.live, k = shown(), n = k && noteAt(L.item); return k === 'game' ? L.game?.right ? '' : askText(L.game) : k === 'first' ? planSay() : k === 'look' ? lookSay() : k === 'guess' ? gsSay() : k === 'check' ? ckSay() : k === 'pal' ? plSay() : k === 'ox' ? oxSay() : k === 'act' ? acSay() : k === 'clip' ? clSay() : k === 'day' ? ttSay() : k === 'steps' || k === 'story' || k === 'film' ? pages(n.text, n.title).list[L.i]?.say || '' : ''; }
+function kindSay() { const L = S.live, k = shown(), n = k && noteAt(L.item); return k === 'game' ? L.game?.right ? '' : askText(L.game) : k === 'first' ? planSay() : k === 'stick' ? skSay() : k === 'look' ? lookSay() : k === 'guess' ? gsSay() : k === 'check' ? ckSay() : k === 'pal' ? plSay() : k === 'ox' ? oxSay() : k === 'act' ? acSay() : k === 'clip' ? clSay() : k === 'day' ? ttSay() : k === 'steps' || k === 'story' || k === 'film' ? pages(n.text, n.title).list[L.i]?.say || '' : ''; }
 function calmBack() {
   const L = S.live, k = lookKey(), r = calmNow(), x = calmEntry(k, r); hush(); if (x) (L.rests ||= []).push(x); delete L.rest[k]; planGo(r.p); paintShow(false); if (!S.live) return; if (shown() === 'day') ttShow();
   if (!scanning()) ($('askP') || $('show').querySelector('.body .main:not(:disabled)') || $('show').querySelector('.body button'))?.focus({ preventScroll: true }); tell(['다시 해 봐요.', kindSay()].filter(Boolean).join(' '));

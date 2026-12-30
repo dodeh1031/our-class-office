@@ -197,7 +197,7 @@ function plMet(g, p) {
 async function plWake(plain) {
   const L = S.live, g = L && plNow(), k = g?.k; if (!g || g.busy || g.st !== 'ask' || PLS.some(x => g.l[x] == null)) return; hush();
   if (plain) { g.err = ''; plMet(g, plFrom(g)); plDone(g); return plGo(); }
-  plCtls.get(k)?.abort(); const ctl = new AbortController(); plCtls.set(k, ctl); const here = () => S.live === L && L.pal[k] === g && L.item === 'pal' && !L.turn && !calmNow() && plKeyNow() === k, mine = () => S.live === L && plCtls.get(k) === ctl; let p = null;
+  plCtls.get(k)?.abort(); const ctl = new AbortController(); plCtls.set(k, ctl); const here = () => S.live === L && L.pal[k] === g && L.item === 'pal' && !L.turn && !calmNow() && !skIs() && plKeyNow() === k, mine = () => S.live === L && plCtls.get(k) === ctl; let p = null;
   Object.assign(g, { busy: true, err: '' }); paintShow();
   // 인사가 오면 바로 보이고, 나머지 말은 오는 대로 채운다
   const take = (text, end) => { if (!mine()) return; const x = plRead(text, g.l); if (!p && (/<\/인사>/.test(text) || end) && (x.hi || /<인사>/.test(text))) { p = plFrom(g, { hi: x.hi }); if (!x.hi) { p.hi = plOwnLine('hi', p.l, p.n, p.tone); p.own = ['hi']; } plMet(g, p); if (here()) plGo(); } if (p && end) Object.assign(p, { like: x.like, cheer: x.cheer, show: x.show }); };

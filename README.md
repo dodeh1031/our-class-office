@@ -18,6 +18,7 @@
 
 - 의사소통판, 그림 순서표, 이야기, 짝 맞추기와 순서 맞추기
 - 상황 연습하기: “친구가 내 물건을 가져갔어요. 어떻게 할까요?” 같은 장면에서 방법을 고르고 그다음 일을 그림으로 봅니다. 맞고 틀림이 없고, 돌아가서 다른 방법도 골라 봅니다
+- 스티커판: 약속한 일을 할 때마다 선생님이 스티커를 주고 학생이 붙입니다. 다 모으면 학생이 고른 활동을 합니다. 칸 수와 그림, 약속을 학생마다 다르게 정하고, 붙인 스티커를 떼는 단추는 없습니다
 - 하루 일과표, ‘먼저, 나중에’ 판, ‘쉬고 싶어요’ 단추, 돌아보기
 - 영상 보며 따라 하기: 넣은 영상이 단계마다 저절로 멈추고 자막이 크게 나옵니다
 - AI 친구 만들기, AI 맞히기 놀이, AI 말 확인하기 놀이, ○× 답하기
@@ -55,7 +56,7 @@
 | 저장, 백업, 기기 폴더 | `store.js`, `backup.js`, `folder.js` |
 | 직원, 대화, 기억 노트 | `staff.js`, `talk.js`, `brain.js`, `graph.js`, `words.js` |
 | 학생 이름, 사진, 목표, 맞춤 화면 | `names.js`, `photos.js`, `goals.js`, `views.js` |
-| 수업 화면과 판 | `lesson.js`, `sets.js`, `first.js`, `day.js`, `rest.js`, `look.js`, `aac.js`, `symbols.js` |
+| 수업 화면과 판 | `lesson.js`, `sets.js`, `first.js`, `day.js`, `rest.js`, `stick.js`(스티커판), `look.js`, `aac.js`, `symbols.js` |
 | 놀이와 질문 | `games.js`, `guess.js`, `cards.js`, `pal.js`, `check.js`, `ox.js`, `act.js`(상황 연습하기) |
 | 영상 | `movie.js`(장면 그림으로 만들기), `clip.js`(넣은 영상 보며 따라 하기) |
 | 기록과 문서 | `log.js`, `news.js`, `term.js`, `form.js`, `support.js` |
