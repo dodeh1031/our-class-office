@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>우리 반 교무실</title>
+<meta name="claude:search" content="특수교사가 AI 직원들과 일하는 교무실 앱입니다. 학용품 캐릭터 직원에게 대화로 수업 자료를 부탁하고, 단톡방에서 여러 직원이 이어서 만들게 하고, 새 직원을 채용합니다. 다시 쓸 내용은 기억 노트로 지식그물에 쌓이며, 짧은 수업 영상을 장면 그림으로 만듭니다. 수업 화면에서는 학생이 소리 나는 의사소통판과 그림 순서표를 누르고, 이야기의 다음 장면을 고르고, 우리 반 사진으로 짝과 순서를 맞추고, 그림 힌트를 골라 AI가 맞히게 하고, AI 친구를 만들고, 질문에 ○×로 답합니다. 요일별 시간표로 하루 일과표를 띄우고, ‘먼저, 나중에’ 판과 타이머로 남은 시간을 보고, ‘쉬고 싶어요’ 단추로 쉽니다. 수업 뒤에는 학생별로 한 줄씩 기록하고, 학생마다 세운 목표와 이어 변화를 보고, 직원이 다음 활동을 추천하고, 한 주 소식과 학기말 평가 초안을 씁니다. 비밀번호로 잠근 파일로 백업합니다. 등록한 학생 이름은 이 컴퓨터에만 두고 별칭으로 바꿔 보내며, 수업 화면과 가정 소식에서만 이름으로 보여 줍니다. 학생마다 누르는 방법(손, 스위치), 칸 수, 글씨 크기, 목소리를 맞추고 차례를 바꾸어 가며 씁니다. AI 사무실, 노트 앱으로도 부릅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <nav id="nav" aria-label="화면">
+    <button type="button" data-v="office">교무실</button>
+    <button type="button" data-v="rooms">단톡방</button>
+    <button type="button" data-v="net">지식그물</button>
+    <button type="button" data-v="students">학생 카드</button>
+    <button type="button" data-v="class">수업 화면</button>
+    <button type="button" data-v="set">설정</button>
+  </nav>
+  <button type="button" id="inst" class="line" hidden></button>
+</header>
+<p id="note" role="status" hidden></p>
+
+<div id="app">
+  <main id="stage">
+    <section id="v-office">
+      <div class="wall">
+        <button type="button" class="fix" data-go="students" id="wCards"></button>
+        <div class="black"><h1>우리 반 교무실</h1><p id="today"></p></div>
+        <button type="button" class="fix" data-go="net" id="wShelf"></button>
+        <button type="button" class="fix" data-go="rooms" id="wDoor"></button>
+      </div>
+      <div class="floor" id="desks"></div>
+    </section>
+
+    <section id="v-rooms" class="pad" hidden>
+      <div class="head"><div><h2>단톡방</h2><p class="sub">한 가지 일을 놓고 여러 직원이 순서대로 이어서 만듭니다.</p></div><button type="button" class="main" id="roomNew">새 단톡방</button></div>
+      <div class="cards" id="rooms"></div>
+    </section>
+
+    <section id="v-net" hidden>
+      <aside id="side">
+        <input id="find" type="search" aria-label="노트 찾기" placeholder="노트 찾기">
+        <button type="button" class="line" id="noteNew">새 노트</button>
+        <button type="button" class="line" id="imp">지난 대화 가져오기</button>
+        <div id="list"></div>
+      </aside>
+      <div id="web">
+        <canvas id="cv" role="img" aria-label="노트와 직원, 학생, 태그가 선으로 이어진 지식그물"></canvas>
+        <div id="webTop" class="row">
+          <button type="button" class="chip" data-t="staff">직원</button><button type="button" class="chip" data-t="kid">학생</button><button type="button" class="chip" data-t="tag">태그</button>
+        </div>
+        <div id="webZoom"><button type="button" class="line" data-z="1.3" aria-label="크게">+</button><button type="button" class="line" data-z="0.77" aria-label="작게">−</button><button type="button" class="line" data-z="0">모두 보기</button></div>
+        <div id="webNone" hidden><p>직원이 만든 자료를 저장하면 점이 생기고, 관련된 자료끼리 선으로 이어집니다.</p><button type="button" class="main" id="demo">예시 자료 넣어 보기</button></div>
+      </div>
+      <article id="reader" hidden></article>
+    </section>
+
+    <section id="v-students" class="pad" hidden>
+      <div class="head"><div><h2>학생 카드</h2><p class="sub">대화할 때 고르면 직원이 이 내용에 맞춰 자료를 만듭니다. 이름을 등록해 두면 글에 쓴 이름을 별칭으로 저절로 바꿉니다.</p></div><div class="row"><button type="button" class="line" id="nameB">이름 등록</button><button type="button" class="line" id="logNew">수업 기록하기</button><button type="button" class="line" id="newsB">한 주 소식</button><button type="button" class="line" id="termB">학기말 평가</button><button type="button" class="main" id="cardNew">카드 만들기</button></div></div>
+      <div class="cards" id="cards"></div>
+      <div class="box" id="logSet"></div>
+    </section>
+
+    <section id="v-class" class="pad" hidden>
+      <div class="head"><div><h2>수업 화면</h2><p class="sub">학생이 직접 누르는 큰 화면입니다. 오늘 쓸 자료를 고르고 시작하세요.</p></div><button type="button" class="main" id="clsGo" disabled>수업 시작</button></div>
+      <div class="box" id="clsTodo" hidden></div>
+      <div class="box" id="clsSets" hidden></div>
+      <div class="box" id="clsWho" hidden></div>
+      <div class="box" id="clsSet"></div>
+      <div class="box" id="clsNone" hidden><h3>아직 학생이 누를 자료가 없습니다</h3><p class="sub">의사소통판, 순서표, 상황 이야기, 영상 장면을 저장하면 여기에 나옵니다.</p><div class="row"><button type="button" class="line" data-want="aac|급식 시간에 쓸 6칸 의사소통판을 만들어 주세요">의사소통판 부탁하기</button><button type="button" class="line" data-want="sheet|손 씻기를 학생이 보고 할 수 있는 순서표로 만들어 주세요">순서표 부탁하기</button><button type="button" class="line" data-sample>예시 자료 넣어 보기</button></div></div>
+      <div class="cards" id="clsList"></div>
+    </section>
+
+    <section id="v-set" class="pad" hidden>
+      <h2>설정</h2>
+      <div class="box"><h3>교무실로 보는 AI 용어</h3><p class="sub">모델, 컨텍스트, 할루시네이션 같은 말을 교무실 일에 빗대어 풀었습니다. 학생에게 들려줄 쉬운 말도 있습니다.</p><div class="row"><button type="button" class="line" id="wordsB">용어 풀이 보기</button></div></div>
+      <div class="box" id="setBackup"></div>
+      <div class="box" id="setApp"></div>
+      <div class="box" id="setFolder"></div>
+      <div class="box"><h3>모두의 수첩</h3><p class="sub">모든 직원이 일하기 전에 읽는 우리 반 약속입니다. 직원 한 명에게만 할 말은 그 직원의 수첩에 적으세요.</p><div id="allNotes"></div></div>
+    </section>
+  </main>
+
+  <aside id="chat" aria-label="대화">
+    <div id="cHead"></div>
+    <div id="span" hidden></div>
+    <div id="log" tabindex="0" aria-live="polite"></div>
+    <form id="say">
+      <div id="risk" class="warn" role="alert" hidden></div>
+      <div id="ctx" class="row"></div>
+      <p id="swap" class="small" role="status" hidden></p>
+      <div class="send"><textarea id="msg" rows="1" aria-label="메시지" placeholder="부탁할 일 (이름 대신 ‘학생 A’)"></textarea><button class="main" id="sendB">보내기</button><button type="button" class="line" id="stopB" hidden>멈추기</button></div>
+    </form>
+  </aside>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="show" hidden></div>
+<div id="print" class="md"></div>
+<div id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="toastB" hidden></button></div>
+
+<script src="staff.js"></script>
+<script src="store.js"></script>
+<script src="text.js"></script>
+<script src="names.js"></script>
+<script src="symbols.js"></script>
+<script src="brain.js"></script>
+<script src="talk.js"></script>
+<script src="graph.js"></script>
+<script src="folder.js"></script>
+<script src="movie.js"></script>
+<script src="words.js"></script>
+<script src="log.js"></script>
+<script src="goals.js"></script>
+<script src="lesson.js"></script>
+<script src="views.js"></script>
+<script src="games.js"></script>
+<script src="first.js"></script>
+<script src="day.js"></script>
+<script src="look.js"></script>
+<script src="rest.js"></script>
+<script src="aac.js"></script>
+<script src="cards.js"></script>
+<script src="guess.js"></script>
+<script src="pal.js"></script>
+<script src="ox.js"></script>
+<script src="check.js"></script>
+<script src="sets.js"></script>
+<script src="news.js"></script>
+<script src="term.js"></script>
+<script src="form.js"></script>
+<script src="photos.js"></script>
+<script src="backup.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
