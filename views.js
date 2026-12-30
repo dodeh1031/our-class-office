@@ -76,7 +76,7 @@ function viewDlg(id, kept) {
 /* ---------- 차례 고르기 ---------- */
 const turnView = () => `<div class="tiles">${(S.live.turn === 'rest' ? calmKids() : S.live.who.filter(i => box.students.has(i))).map(i => `<button type="button" class="tile" data-kid="${esc(i)}">${turnFace(i)}<b>${esc(seen(box.students.get(i).alias))}${lookDone(i) ? ' <i class="ok" aria-label="돌아보기 마침">✓</i>' : oxDone(i) ? ' <i class="ok" aria-label="답함">✓</i>' : ''}${calmTag(i)}</b></button>`).join('')}</div>`;
 const turnBtn = () => (S.live.who?.length > 1 && box.students.has(S.live.kid)) ? `<button type="button" class="line turn" data-s="turn">${turnFace(S.live.kid)}<span>${esc(seen(box.students.get(S.live.kid).alias))} 차례</span></button>` : '';
-function takeTurn(id) { const L = S.live, rest = L.turn === 'rest'; stopAuto(); hush(); Object.assign(L, { kid: id, turn: false, strip: [], page: 0, model: false }); const g = shown() === 'game' && L.game; if (g && !g.right) deal(g); if (shown() === 'ox') oxTurn(id); if (shown() === 'check') ckTurn(); if (rest && !calmNow()) return calmStart(); paintShow(false); tell(`${box.students.get(id)?.alias || ''} 차례예요${calmNow() ? `. ${calmSay(calmNow())}` : g && !g.right ? `. ${askText(g)}` : shown() === 'first' ? `. ${planSay()}` : shown() === 'look' ? `. ${lookSay()}` : shown() === 'day' ? `. ${ttSay()}` : shown() === 'guess' ? `. ${gsSay()}` : shown() === 'check' ? `. ${ckSay()}` : shown() === 'pal' ? `. ${plSay()}` : shown() === 'ox' ? `. ${oxSay()}` : ''}`); } // 문제를 풀던 가운데 바뀌면 새로 섞어 낸다
+function takeTurn(id) { const L = S.live, rest = L.turn === 'rest'; stopAuto(); hush(); Object.assign(L, { kid: id, turn: false, strip: [], page: 0, model: false }); const g = shown() === 'game' && L.game; if (g && !g.right) deal(g); if (shown() === 'ox') oxTurn(id); if (shown() === 'check') ckTurn(); if (rest && !calmNow()) return calmStart(); paintShow(false); tell(`${box.students.get(id)?.alias || ''} 차례예요${calmNow() ? `. ${calmSay(calmNow())}` : g && !g.right ? `. ${askText(g)}` : shown() === 'first' ? `. ${planSay()}` : shown() === 'look' ? `. ${lookSay()}` : shown() === 'day' ? `. ${ttSay()}` : shown() === 'guess' ? `. ${gsSay()}` : shown() === 'check' ? `. ${ckSay()}` : shown() === 'pal' ? `. ${plSay()}` : shown() === 'ox' ? `. ${oxSay()}` : shown() === 'clip' ? `. ${clSay()}` : ''}`); } // 문제를 풀던 가운데 바뀌면 새로 섞어 낸다
 
 /* ---------- 의사소통판을 나누어 보이기 ---------- */
 // 칸을 n개씩 나눈다. 가린 칸도 자리를 차지하게 두어 다시 보일 때 자리가 바뀌지 않는다
@@ -101,12 +101,12 @@ function scanSet() {
   if ($('show').contains(document.activeElement) && document.activeElement.id !== 'endB') document.activeElement.blur(); scanT = setTimeout(scanNext, Math.max(700, nowView().gap * 1000));
 }
 function scanNext() {
-  if (!scanning()) return scanOff(); const l = scanList(), i = scanAt + 1; scanOff(); if (!l.length) return void (scanT = setTimeout(scanNext, 1000));
+  if (!scanning() || clBusy(S.live)) return scanOff(); const l = scanList(), i = scanAt + 1; scanOff(); if (!l.length) return void (scanT = setTimeout(scanNext, 1000));
   if (i >= l.length && ++scanLap >= LAPS) { $('show').insertAdjacentHTML('beforeend', '<p id="scanRest" role="status">누르면 다시 시작해요</p>'); return; }
   scanAt = i % l.length; l[scanAt].classList.add('lit'); l[scanAt].scrollIntoView({ block: 'nearest', inline: 'nearest' }); scanT = setTimeout(scanNext, nowView().pace * 1000 * (scanAt ? 1 : 1.3)); // 첫 칸은 조금 더 오래 켠다
 }
 function scanPress() {
-  const t = performance.now(); if (t - tap.t < (GAP ?? nowView().gap * 1000)) return; const b = $('show').querySelector('.lit'), rest = $('scanRest');
+  const t = performance.now(); if (t - tap.t < (GAP ?? nowView().gap * 1000)) return; if (clBusy(S.live)) { tap = { t, k: '', top: null }; return clHold(); } const b = $('show').querySelector('.lit'), rest = $('scanRest');
   if (!b && !rest) return; tap = { t, k: '', top: null }; if (rest) return scanSet();
   scanOff(); scanBy = true; try { b.click(); } finally { scanBy = false; } if (S.live) scanSet();
 }

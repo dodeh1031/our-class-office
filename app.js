@@ -266,10 +266,10 @@ paint = k => {
   if (k === 'students') { shotBy = null; paintCards(); paintWall(); paintCtx(); paintNet(); paintClass(); }
   if (S.live?.wait && mode !== 'load') paintShow(false);
   if (k === 'saved') { paintWall(); paintDesks(); paintCtx(); paintLog(); paintNet(); paintClass(); }
-  if (k === 'pics' || k === 'sets') paintClass();
+  if (k === 'pics' || k === 'sets' || k === 'clips') paintClass();
   if (k === 'logs') { paintCards(); paintCtx(); paintNet(); }
   if (k === 'news') nwPaint(); if (k === 'terms' || k === 'logs') tePaint();
-  tidyNames(); tidyFaces(); nudge();
+  tidyNames(); tidyFaces(); tidyClips(); nudge();
   if (logBack && mode !== 'load') { const x = logBack; logBack = null; logDlg(x); }
   if (k === 'staff') { if (!isRoom(S.talk) && staffOf(S.talk.slice(2)).gone && mode !== 'load') S.talk = 's/' + (team()[0]?.id || 'plan'); paintWall(); paintDesks(); paintHead(); paintCtx(); paintLog(); paintRooms(); paintNet(); }
   if (k === 'chats') paintTalk(S.talk);
@@ -287,9 +287,9 @@ function start(d) {
   else { S.ctx = local.get('ctx', {}); const k = local.get('talk', ''); if (/^[sr]\/./.test(k)) S.talk = k; }
   go(S.view); for (const k in box) paint(k);
   if (draft) editNote(draft, true); // 앱이 새 판으로 바뀌어도 쓰던 노트를 이어서
-  openTalk(S.talk, false); openStore(); openDesk(); loadShots();
+  openTalk(S.talk, false); openStore(); openDesk(); loadShots(); loadClips();
   if (S.log?.dirty) logBack = S.log; S.log = null;
-  if (S.live) { if (S.live.tale) S.live.tale.busy = null; for (const k of ['guess', 'check']) if (S.live[k]) S.live[k].busy = false; plHalt(); S.live.auto = false; showOn(false); } // 수업 가운데 앱이 새 판으로 바뀌어도 보던 화면으로
+  if (S.live) { if (S.live.tale) S.live.tale.busy = null; for (const k of ['guess', 'check']) if (S.live[k]) S.live[k].busy = false; plHalt(); S.live.auto = false; if (S.live.clip?.st === 'play') S.live.clip.st = 'held'; showOn(false); } // 수업 가운데 앱이 새 판으로 바뀌어도 보던 화면으로
 }
 window.claude?.hot?.snapshot?.(() => ({ S: JSON.parse(JSON.stringify(S)) }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);

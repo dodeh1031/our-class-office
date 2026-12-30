@@ -37,7 +37,7 @@ function nwActs(logs) {
   return [...out];
 }
 function nwPic(w) {
-  const s = symOf(w); if (s) return s; if (w === 'AI 맞히기 놀이') return BASE.로봇; if (w === 'AI 말 확인하기 놀이') return CKART; if (w === '학생이 고르는 이야기') return BASE.고양이;
+  const s = symOf(w); if (s) return s; if (w === 'AI 맞히기 놀이') return BASE.로봇; if (w === 'AI 말 확인하기 놀이') return CKART; if (w === '학생이 고르는 이야기') return BASE.고양이; if (w.startsWith('영상: ')) return symOf(w.slice(4)) || BASE.영상보기;
   const n = byTitle(w) || byTitle(w.replace(/^[^:]+:\s*/, '')), k = n && useKind(n); return k && thumbs(n, k).find(Boolean) || ttPic(w) || '';
 }
 const nwSaid = logs => logs.map(x => { const { did, ...o } = cleanOwn(x.own) || {}; return { t: nwActs([x]).join(', ') || nwAct(x.topic), ...o }; }).filter(x => x.feel || x.best || x.next).slice(-4);

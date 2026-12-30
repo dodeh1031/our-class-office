@@ -22,7 +22,7 @@ const lsTidy = t => typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(
 const lsQ = (n, a, b) => `‘${n}’${josa(n, a, b).slice(n.length)}`, lsTo = n => lsQ(n, (n.charCodeAt(n.length - 1) - 0xAC00) % 28 === 8 ? '로' : '으로', '로');
 const lsKeyOf = n => n.replace(/\s/g, '').toLowerCase(); // 띄어쓰기만 다른 이름은 같은 이름이다
 function cleanSet(x) {
-  if (!isObj(x)) return null; const l = (Array.isArray(x.ids) ? x.ids : []).map((i, n) => [i, x.tt?.[n]]).filter(([i], n, a) => typeof i === 'string' && goodId(gameIn(i)?.id || i) && a.findIndex(y => y[0] === i) === n).slice(0, 6);
+  if (!isObj(x)) return null; const l = (Array.isArray(x.ids) ? x.ids : []).map((i, n) => [i, x.tt?.[n]]).filter(([i], n, a) => typeof i === 'string' && goodId(gameIn(i)?.id || clipIn(i) || i) && a.findIndex(y => y[0] === i) === n).slice(0, 6);
   const o = { on: LSON.filter(k => Array.isArray(x.on) && x.on.includes(k)), ids: l.map(y => y[0]), tt: l.map(y => typeof y[1] === 'string' ? y[1].slice(0, 100) : '') };
   for (const [k, key, tidy] of LSKEY) { const v = o.on.includes(k) && key in x ? tidy(x[key]) : null; if (lsFull(v)) o[key] = v; }
   if (Array.isArray(x.who)) o.who = [...new Set(x.who.filter(i => typeof i === 'string' && goodId(i)))].slice(0, MAXWHO);

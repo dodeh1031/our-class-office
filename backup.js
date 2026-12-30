@@ -1,7 +1,7 @@
 // 전체 백업과 불러오기. 파일 하나(.json)에 모든 목록을 담는다. 비밀번호를 정하면 AES-GCM으로 잠근다
 // 불러올 때는 파일을 믿지 않고 모양을 하나씩 확인하며, 지금 앱에만 있는 내용은 지우지 않는다
 const APP = 'our-class-office', MARK = 1, DAY = 864e5;
-const PACKS = [['kids', '학생 카드와 수업 기록, 한 주 소식, 학기말 평가', ['students', 'logs', 'news', 'terms']], ['notes', '지식그물 노트와 그림', ['saved', 'pics']], ['talk', '대화와 단톡방', ['chats', 'rooms']], ['crew', '직원과 수첩', ['staff', 'notes']], ['set', '수업 화면 설정과 저장한 수업', ['prefs', 'sets']]];
+const PACKS = [['kids', '학생 카드와 수업 기록, 한 주 소식, 학기말 평가', ['students', 'logs', 'news', 'terms']], ['notes', '지식그물 노트와 그림', ['saved', 'pics']], ['talk', '대화와 단톡방', ['chats', 'rooms']], ['crew', '직원과 수첩', ['staff', 'notes']], ['set', '수업 화면 설정과 저장한 수업, 영상의 단계', ['prefs', 'sets', 'clips']]];
 const KEEPPREF = ['class', 'logs', 'day']; // 컴퓨터 폴더 주소와 기록할 수업은 넣지 않는다
 const nap = ms => new Promise(r => setTimeout(r, ms));
 
@@ -27,7 +27,7 @@ const SAVEWHY = { declined: '저장하지 않았습니다.', rate_limited: '저�
 function backupDlg() {
   if (!ready()) return; const data = packAll(), n = k => Object.keys(data[k]).length; if (!sizeOf(data)) return toast('아직 백업할 내용이 없습니다.');
   fileDlg({ h: '백업 파일 만들기', name: '우리반교무실-백업', make: makeFile, risk: '잠그지 않은 파일은 누구나 열어 학생 기록을 볼 수 있습니다. 공용 컴퓨터나 메신저에는 두지 마세요.', done: () => { put('prefs', { at: Date.now(), n: sizeOf(data) }, 'backup'); toast('백업 파일을 저장했습니다. 안전한 곳에 옮겨 두세요.'); },
-    intro: `학생 카드 ${n('students')}장, 수업 기록 ${n('logs')}개, 한 주 소식 ${n('news')}주, 학기말 평가 ${n('terms')}학기, 노트 ${n('saved')}개, 대화 ${n('chats') + n('rooms')}개, 저장한 수업 ${n('sets')}개와 그림, 직원, 수첩을 파일 하나에 담습니다.${hasNames() ? ' 등록한 학생 이름은 이 컴퓨터에만 있고 파일에는 넣지 않습니다.' : ''}${shots.size ? ' 우리 반 사진도 넣지 않으니, 수업 화면의 우리 반 사진에서 따로 파일로 만들어 주세요.' : ''}` });
+    intro: `학생 카드 ${n('students')}장, 수업 기록 ${n('logs')}개, 한 주 소식 ${n('news')}주, 학기말 평가 ${n('terms')}학기, 노트 ${n('saved')}개, 대화 ${n('chats') + n('rooms')}개, 저장한 수업 ${n('sets')}개, 영상 단계 ${n('clips')}개와 그림, 직원, 수첩을 파일 하나에 담습니다.${hasNames() ? ' 등록한 학생 이름은 이 컴퓨터에만 있고 파일에는 넣지 않습니다.' : ''}${shots.size ? ' 우리 반 사진도 넣지 않으니, 수업 화면의 우리 반 사진에서 따로 파일로 만들어 주세요.' : ''}${n('clips') ? ' 영상은 단계와 자막만 넣습니다. 영상 파일은 따로 보관했다가 다시 넣어 주세요.' : ''}` });
 }
 // 비밀번호를 정해 파일 하나로 내려받는 창. 전체 백업과 우리 반 사진이 함께 쓴다
 function fileDlg({ h, intro, risk, name, make, done }) {
@@ -58,7 +58,7 @@ const SHAPE = {
   saved: { staff: 's', kind: 's', title: 's!', text: 's!', sum: 's', tags: 'a', kids: 'a', mask: 'a', at: 'n!', up: 'n', h: 's', from: 's', demo: 'b' },
   staff: { name: 's', job: 's', prompt: 's', hi: 's', ask: 'a', art: 's', brain: 's', auto: 's', off: 'b', at: 'n' },
   chats: { up: 'n' }, rooms: { title: 's!', staff: 'a!', at: 'n', up: 'n' }, pics: { w: 's!', pic: 's', svg: 's!', at: 'n' },
-  logs: { at: 'n!', up: 'n', topic: 's!', notes: 'a' }, news: { at: 'n!' }, terms: {}, sets: { name: 's!', at: 'n!', up: 'n' }, prefs: { set: 's', ids: 'a', who: 'a', voice: 's', tale: 'b', day: 'b', first: 'b', look: 'b', guess: 'b', check: 'b', pal: 'b', ox: 'b', ask: 'a', names: 'b', faces: 'b', gap: 's', share: 'b', words: 'b' }
+  logs: { at: 'n!', up: 'n', topic: 's!', notes: 'a' }, news: { at: 'n!' }, terms: {}, sets: { name: 's!', at: 'n!', up: 'n' }, clips: { name: 's!', dur: 'n!', up: 'n' }, prefs: { set: 's', ids: 'a', who: 'a', voice: 's', tale: 'b', day: 'b', first: 'b', look: 'b', guess: 'b', check: 'b', pal: 'b', ox: 'b', ask: 'a', names: 'b', faces: 'b', gap: 's', share: 'b', words: 'b' }
 };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x), goodId = id => /^[\w.~:@+-]{1,200}$/.test(id) && !/^(\.{1,2}|__proto__|constructor|prototype)$/.test(id);
 const strs = a => a.filter(x => typeof x === 'string'), OKTYPE = { s: x => typeof x === 'string', a: Array.isArray, n: x => Number.isFinite(x) && Math.abs(x) < 8e15, b: x => typeof x === 'boolean' };
@@ -85,6 +85,7 @@ function fit(k, id, d) {
   if (k === 'chats' || k === 'rooms') { if (!Array.isArray(d.msgs)) return null; o.msgs = d.msgs.filter(isObj).map(m => shape(MSG, m)).filter(m => m && (m.r === 'u' || m.r === 'a' && m.s)); if (k === 'chats' && !o.msgs.length) return null; }
   if (k === 'logs') { if (!isObj(d.rows)) return null; o.rows = Object.fromEntries(Object.entries(d.rows).filter(([i, r]) => goodId(i) && isObj(r)).map(([i, r]) => [i, { how: '', help: [], memo: '', ...shape({ how: 's', help: 'a', memo: 's', goal: 'a' }, r), ...(cleanOwn(r.own) && { own: cleanOwn(r.own) }), ...(cleanRests(r.rest).length && { rest: cleanRests(r.rest) }), ...(wdClean(r.say) && { say: wdClean(r.say) }) }])); if (!Object.keys(o.rows).length) return null; }
   if (k === 'sets') { o.name = lsTidy(o.name); o.c = cleanSet(d.c); if (!o.name || !o.c) return null; }
+  if (k === 'clips') { const x = cleanClip(d); return x && /^c\w{1,60}$/.test(id) ? { ...x, ...(o.up && { up: o.up }) } : null; }
   if (k === 'news') { const x = cleanNw(d); return x && id === nwKey(x.at) ? x : null; }
   if (k === 'terms') return TEID.test(id) ? cleanTe(d) : null;
   if (k === 'prefs' && !KEEPPREF.includes(id)) return null;
@@ -182,7 +183,7 @@ function restoreDlg() {
 const lastBack = () => box.prefs.get('backup')?.at || 0;
 function paintBackup() {
   const at = lastBack(), el = $('setBackup'); if (!el) return;
-  el.innerHTML = `<h3>전체 백업과 불러오기</h3><p class="sub">학생 카드, 수업 기록, 한 주 소식, 학기말 평가, 노트와 그림, 대화, 저장한 수업, 직원과 수첩을 파일 하나로 내려받습니다. 실수로 지웠거나 다른 계정으로 옮길 때 다시 불러옵니다.</p><p>${at ? `마지막 백업: ${new Date(at).toLocaleDateString('ko-KR', { dateStyle: 'long' })}` : '아직 백업한 적이 없습니다.'}</p><div class="row">${downloads ? '<button type="button" class="main" data-bk="save">백업 파일 만들기</button>' : ''}<button type="button" class="line" data-bk="load">백업 불러오기</button></div>${downloads ? '' : '<p class="small">이 창에서는 파일을 내려받을 수 없습니다. 컴퓨터의 Claude 앱이나 브라우저에서 열어 주세요.</p>'}`;
+  el.innerHTML = `<h3>전체 백업과 불러오기</h3><p class="sub">학생 카드, 수업 기록, 한 주 소식, 학기말 평가, 노트와 그림, 대화, 저장한 수업, 영상의 단계, 직원과 수첩을 파일 하나로 내려받습니다. 실수로 지웠거나 다른 계정으로 옮길 때 다시 불러옵니다.</p><p>${at ? `마지막 백업: ${new Date(at).toLocaleDateString('ko-KR', { dateStyle: 'long' })}` : '아직 백업한 적이 없습니다.'}</p><div class="row">${downloads ? '<button type="button" class="main" data-bk="save">백업 파일 만들기</button>' : ''}<button type="button" class="line" data-bk="load">백업 불러오기</button></div>${downloads ? '' : '<p class="small">이 창에서는 파일을 내려받을 수 없습니다. 컴퓨터의 Claude 앱이나 브라우저에서 열어 주세요.</p>'}`;
 }
 $('setBackup').onclick = e => { const b = e.target.dataset.bk; if (b === 'save') backupDlg(); if (b === 'load') restoreDlg(); };
 // 한 달 넘게 백업하지 않았으면 일주일에 한 번만 알린다

@@ -48,7 +48,7 @@ function timeTick() {
     if (!x.end) continue; const left = leftOf(x);
     if (!x.over && !left) { x.over = x.say = true; if (k === key) here ? planPaint(document.activeElement?.dataset?.s || 'next') : paintTag(); }
     if (!x.over && !x.soon && left <= 6e4 && x.len > 12e4) { x.soon = true; if (here && k === key) tell('1분 남았어요.'); }
-    if (x.say && !L.auto && !L.tale?.busy && !L.guess?.busy && !L.check?.busy && !plBusy(L)) { x.say = false; tell(`${k !== 'all' && L.who?.length > 1 && box.students.has(k) ? box.students.get(k).alias + ', ' : ''}시간이 다 되었어요.`); } // 이어 보기나 그리는 중이면 끝난 뒤에 말한다
+    if (x.say && !L.auto && !L.tale?.busy && !L.guess?.busy && !L.check?.busy && !plBusy(L) && !clBusy(L)) { x.say = false; tell(`${k !== 'all' && L.who?.length > 1 && box.students.has(k) ? box.students.get(k).alias + ', ' : ''}시간이 다 되었어요.`); } // 이어 보기나 영상, 그리는 중이면 끝난 뒤에 말한다
   }
   const x = L.plan?.[key]; for (const el of [$('tmBig'), $('tmTop')]) if (el && x?.end) { const t = leftSay(x); el.querySelector('.pie').outerHTML = pieSvg(leftOf(x) / x.len); if (el.lastChild.textContent !== t) { el.lastChild.textContent = t; el.setAttribute('aria-label', t); } }
 }

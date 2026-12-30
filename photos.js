@@ -2,7 +2,7 @@
 // 앱 안에서는 사진 대신 '@열쇠'만 주고받고, 화면에 그릴 때 picSrc가 사진으로 바꾼다. 그래서 저장하거나 보내는 글에 사진이 섞일 수 없다
 // shots: 열쇠 → { w: 낱말이나 장면 설명, n: 장면이 든 노트의 id(낱말 사진이면 없음), url, at }. 차례 사진은 w 대신 kid에 학생 카드 id를 적는다
 const ALBUM = { album: true, id: 'album', title: '우리 반 사진', text: '' }, BLANK = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
-let shots = new Map(), shotsIn = false, shotDb = null, shotBy = null, facesTidy = false;
+let shots = new Map(), shotsIn = false, shotBy = null, facesTidy = false;
 const shotId = x => x.kid ? 'f/' + x.kid : x.n ? `s/${x.n}/${hash(x.w)}` : symId(x.w);
 const okShot = x => !!x && (x.kid ? typeof x.kid === 'string' && goodId(x.kid) : typeof x.w === 'string' && !!x.w.trim() && x.w.length < 2000) && (x.n == null || typeof x.n === 'string') && typeof x.url === 'string' && x.url.length < 2e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.url);
 // 이름이 든 낱말에 붙인 사진은, 저장된 글에서 그 이름이 별칭으로 바뀐 뒤에도 찾을 수 있게 두 가지로 적어 둔다
@@ -12,14 +12,15 @@ function shotKeys() {
   shotBy = { m, reg, shots }; return m;
 }
 const photoOf = (w, n) => { const k = shotKeys().get(shotId({ w, n })); return k ? '@' + k : ''; };
-const photoAt = ref => shots.get(ref.slice(1)), facePhoto = id => shots.has('f/' + id) ? '@f/' + id : '';
+const photoAt = ref => ref.startsWith('@v/') ? clipFiles.get(ref.slice(3)) : shots.get(ref.slice(1)), facePhoto = id => shots.has('f/' + id) ? '@f/' + id : '';
 // 카드가 지워진 학생의 사진은 이름처럼 다음에 열 때 이 기기에서도 지운다
 function tidyFaces() {
   if (facesTidy || mode !== 'db' || !shotsIn) return; facesTidy = true; const gone = [...shots].filter(([, x]) => x.kid ? !box.students.has(x.kid) : nwKidOf(x.n) && !box.students.has(nwKidOf(x.n))).map(([k]) => k); if (gone.length) keepShots([], gone);
 }
 
 /* ---------- 이 기기에 넣고 꺼내기 ---------- */
-const inShots = (how, f) => (shotDb ||= new Promise((r, no) => { const q = indexedDB.open('class-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'k' }); q.onsuccess = () => r(q.result); q.onerror = () => no(q.error); })).then(db => new Promise((r, no) => { const t = db.transaction('p', how), q = f(t.objectStore('p')); t.oncomplete = () => r(q?.result); t.onerror = t.onabort = () => no(t.error); }));
+function devStore(name) { let db = null; return (how, f) => (db ||= new Promise((r, no) => { const q = indexedDB.open(name, 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'k' }); q.onsuccess = () => r(q.result); q.onerror = () => no(q.error); })).then(db => new Promise((r, no) => { const t = db.transaction('p', how), q = f(t.objectStore('p')); t.oncomplete = () => r(q?.result); t.onerror = t.onabort = () => no(t.error); })); }
+const inShots = devStore('class-photos');
 function shotsNew(m) { shots = m; paintClass(); if (S.live) paintShow(false); }
 async function loadShots() {
   const got = await Promise.race([inShots('readonly', s => s.getAll()).catch(() => null), new Promise(r => setTimeout(r, 4000, null))]);

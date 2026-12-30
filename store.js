@@ -1,5 +1,5 @@
 // 저장소. 보는 사람만 읽을 수 있는 개인 공간(data/users/<id>/lists/...)에 목록별로 넣는다.
-// students 학생 카드, notes 업무 수첩, saved 지식그물 노트, staff 새 직원과 바꾼 역할, chats 1:1 대화, rooms 단톡방, prefs 설정, pics 낱말 그림, logs 수업 기록, news 한 주 소식, terms 학기말 평가, sets 저장한 수업
+// students 학생 카드, notes 업무 수첩, saved 지식그물 노트, staff 새 직원과 바꾼 역할, chats 1:1 대화, rooms 단톡방, prefs 설정, pics 낱말 그림, logs 수업 기록, news 한 주 소식, terms 학기말 평가, sets 저장한 수업, clips 영상의 단계와 자막
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
@@ -7,7 +7,7 @@ const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(
 const day = t => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 const local = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-const box = { students: new Map(), notes: new Map(), saved: new Map(), staff: new Map(), chats: new Map(), rooms: new Map(), prefs: new Map(), pics: new Map(), logs: new Map(), news: new Map(), terms: new Map(), sets: new Map() };
+const box = { students: new Map(), notes: new Map(), saved: new Map(), staff: new Map(), chats: new Map(), rooms: new Map(), prefs: new Map(), pics: new Map(), logs: new Map(), news: new Map(), terms: new Map(), sets: new Map(), clips: new Map() };
 const pend = new Map(), heard = new Set();
 let mode = 'load', col = null, paint = () => {}, toastT = 0, tail = ''; // tail: 다음 알림 뒤에 붙일 말
 

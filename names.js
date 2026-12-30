@@ -130,7 +130,7 @@ function veilDoc(k, d, hs) {
   if (k === 'staff') for (const f of ['name', 'job', 'prompt', 'hi']) if (f in d) o[f] = s(d[f]); if (k === 'staff' && d.ask) o.ask = all(d.ask);
   if (k === 'chats' || k === 'rooms') { if (d.title) o.title = s(d.title); o.msgs = d.msgs.map(m => ({ ...m, t: s(m.t), ...(m.ref && { ref: all(m.ref) }) })); }
   if (k === 'logs') { o.topic = s(d.topic); o.rows = Object.fromEntries(Object.entries(d.rows).map(([i, r]) => [i, { ...r, memo: s(r.memo), ...(r.own?.best && { own: { ...r.own, best: s(r.own.best) } }), ...(Array.isArray(r.rest) && { rest: r.rest.map(x => ({ ...x, t: s(x.t), h: all(x.h) })) }), ...(wdClean(r.say) && { say: wdVeil(wdClean(r.say), s) }) }])); }
-  if (k === 'news') return nwVeil(d); if (k === 'terms') return teVeil(d); if (k === 'sets') { o.name = s(d.name); if (isObj(d.c)) { o.c = veilDoc('prefs', d.c, hs); if (d.c.tt) o.c.tt = all(d.c.tt); } }
+  if (k === 'news') return nwVeil(d); if (k === 'terms') return teVeil(d); if (k === 'clips') { o.name = s(d.name); if (Array.isArray(d.steps)) o.steps = d.steps.map(x => ({ ...x, t: s(x.t || '') })); } if (k === 'sets') { o.name = s(d.name); if (isObj(d.c)) { o.c = veilDoc('prefs', d.c, hs); if (d.c.tt) o.c.tt = all(d.c.tt); } }
   if (k === 'pics') { o.w = s(d.w); o.pic = s(d.pic); }
   if (k === 'saved') {
     const has = t => hide(t).n > 0; if (has(d.title)) o.title = cleanTitle(s(d.title)); o.text = s(d.text); if (d.sum) o.sum = s(d.sum); if (d.tags?.some(has)) o.tags = cleanTags(all(d.tags)); if (d.prev) o.prev = { ...d.prev, text: s(d.prev.text) }; if (hs.has(d.h)) o.h = hs.get(d.h);
@@ -143,13 +143,13 @@ function veilDoc(k, d, hs) {
 function oldOnes() {
   if (!hasNames()) return []; const hs = new Map(), out = [];
   for (const k of ['chats', 'rooms']) for (const d of box[k].values()) for (const m of d.msgs || []) if (m.r === 'a' && hide(m.t).n) { const a = parse(m.t).parts, b = parse(veil(m.t)).parts; a.forEach((p, i) => { if (p.title && b[i]?.text && p.text !== b[i].text) hs.set(hash(p.text), hash(b[i].text)); }); }
-  for (const k of ['students', 'logs', 'news', 'terms', 'notes', 'saved', 'chats', 'rooms', 'staff', 'pics', 'prefs', 'sets']) for (const [id, d] of box[k]) {
+  for (const k of ['students', 'logs', 'news', 'terms', 'notes', 'saved', 'chats', 'rooms', 'staff', 'pics', 'prefs', 'sets', 'clips']) for (const [id, d] of box[k]) {
     const o = veilDoc(k, d, hs); if (flat(o) === flat(JSON.parse(JSON.stringify(d)))) continue; const to = k === 'pics' ? symId(o.w) : id;
     if (to !== id) out.push([k, id, null]); if (to === id || !box[k].has(to)) out.push([k, to, o]);
   }
   return out;
 }
-const LISTS = { students: '학생 카드', logs: '수업 기록', news: '한 주 소식', terms: '학기말 평가', notes: '수첩', saved: '노트', chats: '대화', rooms: '단톡방', staff: '직원 역할', pics: '낱말 그림', prefs: '수업 화면 판', sets: '저장한 수업' };
+const LISTS = { students: '학생 카드', logs: '수업 기록', news: '한 주 소식', terms: '학기말 평가', notes: '수첩', saved: '노트', chats: '대화', rooms: '단톡방', staff: '직원 역할', pics: '낱말 그림', prefs: '수업 화면 판', sets: '저장한 수업', clips: '영상 자막' };
 async function veilOld(el) {
   if (!ready()) return; if (runs.size) return toast('직원이 일하는 중입니다. 답이 끝난 뒤에 바꿔 주세요.');
   const list = oldOnes(), was = new Map(list.filter(x => x[0] === 'saved').map(([, id]) => [id, box.saved.get(id)?.title])), here = t => { if (el.isConnected) el.innerHTML = t; }; if (!list.length) return;
