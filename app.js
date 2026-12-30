@@ -238,12 +238,12 @@ $('wordsB').onclick = wordsDlg;
 
 /* ---------- 학생 카드 ---------- */
 function paintCards() {
-  $('cards').innerHTML = rows('students').reverse().map(s => `<article class="card"><h3>${esc(s.alias)}</h3><p class="small">${reg[s.id] ? '이름 등록됨' : '등록한 이름 없음'}</p><dl>${CARD.map(([i, n]) => s[i] ? `<div><dt>${n}</dt><dd>${esc(s[i])}</dd></div>` : '').join('')}</dl>${goalLines(s.id)}${kidLogs(s.id)}${ownLine(s.id)}${viewLine(s.id) ? `<p class="small">수업 화면: ${esc(viewLine(s.id))}</p>` : ''}<div class="row">${goalBtn(s.id)}${logBtn(s.id)}<button type="button" class="line" data-fit="${esc(s.id)}">화면 맞추기</button><button type="button" class="line" data-ed="${esc(s.id)}">고치기</button><button type="button" class="line" data-rm="${esc(s.id)}">지우기</button></div></article>`).join('') || `<p class="sub">${mode === 'load' ? '불러오는 중입니다.' : '아직 학생 카드가 없습니다. 자주 자료를 만드는 학생부터 한 장 만들어 보세요.'}</p>`;
+  $('cards').innerHTML = rows('students').reverse().map(s => `<article class="card"><h3>${esc(s.alias)}</h3><p class="small">${reg[s.id] ? '이름 등록됨' : '등록한 이름 없음'}</p><dl>${CARD.map(([i, n]) => s[i] ? `<div><dt>${n}</dt><dd>${esc(s[i])}</dd></div>` : '').join('')}</dl>${goalLines(s.id)}${kidLogs(s.id)}${ownLine(s.id)}${viewLine(s.id) ? `<p class="small">수업 화면: ${esc(viewLine(s.id))}</p>` : ''}<div class="row">${goalBtn(s.id)}${logBtn(s.id)}${suBtn(s.id)}<button type="button" class="line" data-fit="${esc(s.id)}">화면 맞추기</button><button type="button" class="line" data-ed="${esc(s.id)}">고치기</button><button type="button" class="line" data-rm="${esc(s.id)}">지우기</button></div></article>`).join('') || `<p class="sub">${mode === 'load' ? '불러오는 중입니다.' : '아직 학생 카드가 없습니다. 자주 자료를 만드는 학생부터 한 장 만들어 보세요.'}</p>`;
   if (logsOf('all').length) $('cards').insertAdjacentHTML('beforeend', `<article class="card"><h3>반 전체</h3>${kidLogs('all')}<div class="row">${logBtn('all')}</div></article>`);
   paintLogSet();
 }
 $('cardNew').onclick = () => cardDlg();
-$('cards').onclick = e => { const { ed, rm, log, fit: f, goal } = e.target.dataset; if (goal) goalDlg(goal); if (f) viewDlg(f); if (ed) cardDlg(ed); if (rm) dropKid(rm); if (log && ready()) kidDlg(log); };
+$('cards').onclick = e => { const { ed, rm, log, fit: f, goal, sup } = e.target.dataset; if (goal) goalDlg(goal); if (sup) suEdit(sup); if (f) viewDlg(f); if (ed) cardDlg(ed); if (rm) dropKid(rm); if (log && ready()) kidDlg(log); };
 function cardDlg(id) {
   if (!ready()) return;
   const k = box.students.get(id) || {}, name = freeAlias(rows('students').map(s => s.alias));

@@ -75,6 +75,7 @@ function fit(k, id, d) {
   if (k === 'students' && isObj(d.view)) o.view = shape({ pick: 's', pace: 's', gap: 's', cells: 's', many: 's', size: 's', voice: 's', face: 's' }, d.view);
   if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.plan)) { const p = cleanPlan(shape({ a: 's', b: 's', am: 's', bm: 's' }, d.plan)); if (p.a && p.b) o.plan = p; }
   if ((k === 'students' || k === 'prefs' && id === 'class') && isObj(d.rest)) o.rest = cleanCalm(d.rest);
+  if (k === 'students' && cleanSup(d.sup)) o.sup = cleanSup(d.sup);
   if (k === 'students' && isObj(d.day)) { const t = cleanTT(d.day); if (t.rows.length) o.day = t; }
   if (k === 'prefs' && id === 'class' && isObj(d.gset)) o.gset = cleanGs(d.gset); if (k === 'prefs' && id === 'class' && isObj(d.pset)) o.pset = cleanPset(d.pset); if (k === 'prefs' && id === 'class' && isObj(d.ckset)) o.ckset = cleanCk(d.ckset); if (k === 'prefs' && id === 'class' && cleanOx(d.oxq).length) o.oxq = cleanOx(d.oxq);
   if ((k === 'students' || k === 'prefs' && id === 'class') && Array.isArray(d.pals)) { const l = cleanPals(d.pals); if (l.length) o.pals = l; }

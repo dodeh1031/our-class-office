@@ -12,6 +12,7 @@
 - 다시 쓸 내용을 노트로 모아 지식그물로 잇기
 - 학생 카드에 목표와 맞춤 화면 정해 두기
 - 수업 뒤 한 줄 기록, 한 주 소식, 학기말 평가 초안 만들기
+- 학생 지원 한 장: 수업을 대신 맡거나 함께 가르치는 선생님께 드릴 종이를 학생마다 A4 한 장으로 인쇄하기
 
 **학생이 누르는 수업 화면**
 
@@ -47,4 +48,4 @@
 | 수업 화면과 판 | `lesson.js`, `sets.js`, `first.js`, `day.js`, `rest.js`, `look.js`, `aac.js`, `symbols.js` |
 | 놀이와 질문 | `games.js`, `guess.js`, `cards.js`, `pal.js`, `check.js`, `ox.js` |
 | 영상 | `movie.js`(장면 그림으로 만들기), `clip.js`(넣은 영상 보며 따라 하기) |
-| 기록과 문서 | `log.js`, `news.js`, `term.js`, `form.js` |
+| 기록과 문서 | `log.js`, `news.js`, `term.js`, `form.js`, `support.js` |
