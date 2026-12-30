@@ -152,7 +152,7 @@ function teCheck(id, kid, d, k, logs) {
 }
 
 /* ---------- 종이와 복사 ---------- */
-const TECSS = `.tp{color:#1d1b16;background:#fff;font:11.5pt/1.65 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}.tp+.tp{break-before:page}.tp h2{font-size:18pt;margin:0 0 5mm;text-align:center}.tp table{width:100%;border-collapse:collapse;margin:0 0 5mm;table-layout:fixed}.tp :is(th,td){border:1pt solid #333!important;padding:2.4mm 3mm;text-align:left;vertical-align:top;background:#fff;font-size:11.5pt}.tp th{background:#f1f0ec!important;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tp tr{break-inside:avoid}.tp .ta{break-after:avoid}.tp .t1 th{width:18mm}.tp .t1 td:first-of-type{width:auto}.tp .d{width:66mm;white-space:nowrap}.tp .t3{break-inside:avoid}.tp p{margin:0 0 1mm}.tp p:last-child{margin:0}.tp .n{color:#444;font-size:10pt}`;
+const TECSS = `.tepp{color:#1d1b16;background:#fff;font:11.5pt/1.65 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}.tepp+.tepp{break-before:page}.tepp h2{font-size:18pt;margin:0 0 5mm;text-align:center}.tepp table{width:100%;border-collapse:collapse;margin:0 0 5mm;table-layout:fixed}.tepp :is(th,td){border:1pt solid #333!important;padding:2.4mm 3mm;text-align:left;vertical-align:top;background:#fff;font-size:11.5pt}.tepp th{background:#f1f0ec!important;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tepp tr{break-inside:avoid}.tepp .ta{break-after:avoid}.tepp .t1 th{width:18mm}.tepp .t1 td:first-of-type{width:auto}.tepp .d{width:66mm;white-space:nowrap}.tepp .t3{break-inside:avoid}.tepp p{margin:0 0 1mm}.tepp p:last-child{margin:0}.tepp .n{color:#444;font-size:10pt}.tepp.snug{line-height:1.5}.tepp.snug h2{margin-bottom:3.5mm}.tepp.snug table{margin-bottom:3.5mm}.tepp.snug :is(th,td){padding:1.5mm 3mm}`;
 const teFull = kid => reg[kid]?.n || kidName(kid), teLines = (t, kid) => nwShow(t, kid).split('\n').filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join('');
 const teNote = (id, kid, g) => { const l = teFor(teLogs(id, kid), g.id); return teOpt(id).num && l.length ? `기록 ${l.length}개${howMany(l) ? ` (${howMany(l)})` : ''}` : ''; };
 // 교과마다 묶으면 교과 하나가 표 하나다. 아무 결과도 고르지 않았으면 결과 칸은 넣지 않는다
@@ -160,9 +160,9 @@ function tePaper(id, kid, row) {
   const t = teTerm(id), o = teOpt(id), r = teView(id, kid, row), N = k => esc(teName(id, k)), box1 = (h, x) => x ? `<table class="t3" border="1"><tbody><tr><th>${h}</th></tr><tr><td>${teLines(x, kid)}</td></tr></tbody></table>` : '';
   const part = a => {
     const gs = r.goals.filter(g => (g.x || o.res && g.r) && (a === null || (g.a || '') === a)), res = o.res && gs.some(g => g.r), cells = a ? Object.keys(TECELL).filter(c => o[c]).map(c => [c, r.areas.find(y => y.a === a)?.[c]]).filter(x => x[1]) : []; if (!gs.length && !cells.length) return '';
-    return `<table border="1"><colgroup><col style="width:32mm"><col style="width:20mm">${res ? '<col style="width:24mm">' : ''}<col></colgroup><tbody>${a ? `<tr class="ta"><th>${N('area')}</th><th colspan="${res ? 3 : 2}">${esc(a)}</th></tr>` : ''}${cells.map(([c, x]) => `<tr><th>${N(c)}</th><td colspan="${res ? 3 : 2}">${teLines(x, kid)}</td></tr>`).join('')}${gs.length ? `<tr class="ta"><th colspan="2">${N('goal')}</th>${res ? `<th>${N('res')}</th>` : ''}<th>${N('eval')}</th></tr>${gs.map(g => { const n = teNote(id, kid, g); return `<tr><td colspan="2">${teLines(g.t, kid)}</td>${res ? `<td>${named(TERES, g.r)}</td>` : ''}<td>${teLines(g.x, kid)}${n ? `<p class="n">${n}</p>` : ''}</td></tr>`; }).join('')}` : ''}</tbody></table>`;
+    return `<table border="1"><colgroup><col style="width:36mm"><col style="width:16mm">${res ? '<col style="width:24mm">' : ''}<col></colgroup><tbody>${a ? `<tr class="ta"><th>${N('area')}</th><th colspan="${res ? 3 : 2}">${esc(a)}</th></tr>` : ''}${cells.map(([c, x]) => `<tr><th>${N(c)}</th><td colspan="${res ? 3 : 2}">${teLines(x, kid)}</td></tr>`).join('')}${gs.length ? `<tr class="ta"><th colspan="2">${N('goal')}</th>${res ? `<th>${N('res')}</th>` : ''}<th>${N('eval')}</th></tr>${gs.map(g => { const n = teNote(id, kid, g); return `<tr><td colspan="2">${teLines(g.t, kid)}</td>${res ? `<td>${named(TERES, g.r)}</td>` : ''}<td>${teLines(g.x, kid)}${n ? `<p class="n">${n}</p>` : ''}</td></tr>`; }).join('')}` : ''}</tbody></table>`;
   };
-  return `<article class="tp"><h2>${t.name} ${N('title')}</h2><table class="t1" border="1"><tbody><tr><th>이름</th><td>${esc(teFull(kid))}</td><th>기간</th><td class="d">${t.from.replace(/-/g, '. ')}. ~ ${t.to.replace(/-/g, '. ')}.</td></tr>${o.by ? `<tr><th>작성</th><td colspan="3">${esc(o.by)}</td></tr>` : ''}</tbody></table>
+  return `<article class="tepp"><h2>${t.name} ${N('title')}</h2><table class="t1" border="1"><tbody><tr><th>이름</th><td>${esc(teFull(kid))}</td><th>기간</th><td class="d">${t.from.replace(/-/g, '. ')}. ~ ${t.to.replace(/-/g, '. ')}.</td></tr>${o.by ? `<tr><th>작성</th><td colspan="3">${esc(o.by)}</td></tr>` : ''}</tbody></table>
     ${o.form === 'area' ? teAreas(r).map(part).join('') : part(null)}${o.all ? box1(N('all'), r.all) : ''}${o.next ? box1(N('next'), r.next) : ''}</article>`;
 }
 function teText(id, kid, row) {
@@ -171,7 +171,13 @@ function teText(id, kid, row) {
   return [`${t.name} ${N('title')}\n이름: ${teFull(kid)}\n기간: ${t.from} ~ ${t.to}${o.by ? `\n작성: ${o.by}` : ''}`, ...mid, o.all && r.all && `${N('all')}\n${say(r.all)}`, o.next && r.next && `${N('next')}\n${say(r.next)}`].filter(Boolean).join('\n\n');
 }
 const teDone = (id, kids) => { const l = { ...teDoc(id).rows }; for (const k of kids) l[k] = { ...l[k], out: Date.now() }; teSet(id, { rows: l }); };
-async function tePrint(id, kids) { if (await printPage(`${teTerm(id).name} 평가${kids.length === 1 ? ' ' + kidName(kids[0]) : ''}`, kids.map(k => tePaper(id, k, teRow(id, k))).join(''), '', TECSS + '@page{size:A4;margin:14mm}')) teDone(id, kids); }
+// 줄 사이를 조금 좁혀 쪽수가 줄면 좁힌다. 마지막 칸 하나만 다음 쪽으로 넘어가지 않게 한다
+function teLay(id, kids) {
+  const b = document.createElement('div'), n = x => Math.ceil(x.offsetHeight / 1000); b.className = 'hlbox hlout'; b.style.width = '182mm'; b.innerHTML = `<style>${TECSS}</style>${kids.map(k => tePaper(id, k, teRow(id, k))).join('')}`; document.body.append(b);
+  for (const x of b.querySelectorAll('.tepp')) { const was = n(x); if (was < 2) continue; x.classList.add('snug'); if (n(x) >= was) x.classList.remove('snug'); }
+  b.querySelector('style').remove(); const html = b.innerHTML; b.remove(); return html;
+}
+async function tePrint(id, kids) { if (await printPage(`${teTerm(id).name} 평가${kids.length === 1 ? ' ' + kidName(kids[0]) : ''}`, teLay(id, kids), '', TECSS + '@page{size:A4;margin:14mm}')) teDone(id, kids); }
 async function teCopy(id, kid) {
   const r = teRow(id, kid), text = teText(id, kid, r), no = '복사하지 못했습니다. 인쇄를 써 주세요.';
   try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([tePaper(id, kid, r)], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]); } catch { try { await navigator.clipboard.writeText(text); } catch { return toast(no); } }

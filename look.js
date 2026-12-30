@@ -80,7 +80,7 @@ function lookClick({ o, s }) {
 
 /* ---------- 수업 화면에 넣기 ---------- */
 function lookCard(c) {
-  const w = didToday(); return `<article class="card"><span class="tab">마무리</span><h3>돌아보기</h3><div class="ths">${Object.values(LOOK.feel.opts).map(x => img(x[1])).join('')}</div><p class="sub">활동을 마친 학생이 표정을 눌러 스스로 말합니다. 고른 답은 ‘기록할 수업’에 남아 있다가, 기록을 저장할 때 학생마다 들어갑니다.</p>${w.length ? `<p class="small">오늘 화면 밖에서 한 활동: ${esc(w.join(', '))}</p>` : ''}<div class="row"><button type="button" class="chip" data-look aria-pressed="${c.look}">${c.look ? '오늘 수업에 넣음' : '오늘 수업에 넣기'}</button><button type="button" class="line" data-lookq>질문 고르기</button>${ownAny() ? '<button type="button" class="line" data-lookall>답 모아 보기</button>' : ''}</div></article>`;
+  const w = didToday(); return `<article class="card"><span class="tab">마무리</span><h3>돌아보기</h3><div class="ths">${Object.values(LOOK.feel.opts).map(x => img(x[1])).join('')}</div><p class="sub">활동을 마친 학생이 표정을 눌러 스스로 말합니다. 고른 답은 ‘기록할 수업’\u2060에 남아 있다가, 기록을 저장할 때 학생마다 들어갑니다.</p>${w.length ? `<p class="small">오늘 화면 밖에서 한 활동: ${esc(w.join(', '))}</p>` : ''}<div class="row"><button type="button" class="chip" data-look aria-pressed="${c.look}">${c.look ? '오늘 수업에 넣음' : '오늘 수업에 넣기'}</button><button type="button" class="line" data-lookq>질문 고르기</button>${ownAny() ? '<button type="button" class="line" data-lookall>답 모아 보기</button>' : ''}</div></article>`;
 }
 const didWords = t => [...new Set(String(t).split(/[,、\n]/).map(x => x.trim().replace(/\s+/g, ' ').slice(0, 20)).filter(Boolean))].slice(0, 4);
 function lookDlg(kept) {

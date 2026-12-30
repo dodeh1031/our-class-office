@@ -76,10 +76,10 @@ function acOut(L) {
 function acMemo(x, room) { let t = '상황 연습에서 고른 방법:', n = 0; for (const c of x.c) { if (t.length + c.length + 16 > room) break; t += `${n ? '.' : ''} ${c}`; n++; } return !n ? room > 24 ? `상황 연습하기: 상황 ${x.c.length}개` : '' : n < x.c.length ? `${t}. 그 밖에 상황 ${x.c.length - n}개` : t; }
 
 /* ---------- 인쇄 ---------- */
-const ACCSS = '.acp{break-inside:avoid;border:1.5pt solid #333;border-radius:4mm;padding:4mm;margin:0 0 6mm}.acp img{width:100%;height:auto;border:1pt solid #333}.acp p{margin:0;line-height:1.35}.acq{display:grid;grid-template-columns:64mm 1fr;gap:6mm;align-items:center}.acq p{font-size:18pt;font-weight:700}.aco{display:grid;grid-template-columns:34mm 1fr 8mm 34mm 1fr;gap:3mm;align-items:center;border-top:1pt solid #999;margin-top:3mm;padding-top:3mm;font-size:13pt}.aco i{font-style:normal;font-size:18pt;text-align:center}.acp .none{border:1pt dashed #777;min-height:18mm;display:block}';
+const ACCSS = '.acp{break-inside:avoid;border:1.5pt solid #333;border-radius:4mm;padding:4mm;margin:0 0 6mm}.acp img{width:100%;height:auto;border:1pt solid #333}.acp p{margin:0;line-height:1.35;text-wrap:balance}.acq{display:grid;grid-template-columns:64mm 1fr;gap:6mm;align-items:center}.acq p{font-size:18pt;font-weight:700}.aco{display:grid;grid-template-columns:34mm 1fr 8mm 34mm 1fr;gap:3mm;align-items:center;border-top:1pt solid #999;margin-top:3mm;padding-top:3mm;font-size:13pt}.aco i{font-style:normal;font-size:18pt;text-align:center}.acp .none{border:1pt dashed #777;min-height:18mm;display:block}';
 function acPrint(id) {
   const n = { ...box.saved.get(id), id }, pic1 = x => { const p = picFor(n, x); return p ? `<img src="${esc(picSrc(p))}" alt="">` : '<span class="none"></span>'; }, t = s => esc(onPaper(s));
-  return printPage(n.title, acts(n.text).map(x => `<div class="acp"><div class="acq">${pic1(x)}<p>${t(acAsk(x))}</p></div>${x.opts.map(o => `<div class="aco">${pic1(o)}<p><b>${t(o.say)}</b></p>${o.end ? `<i>→</i>${pic1({ pic: o.epic, say: o.end })}<p>${t(o.end)}</p>` : ''}</div>`).join('')}</div>`).join(''), onPaper(n.title), ACCSS);
+  return printPage(n.title, acts(n.text).map(x => `<div class="acp"><div class="acq">${pic1(x)}<p>${bySent(onPaper(acAsk(x)))}</p></div>${x.opts.map(o => `<div class="aco">${pic1(o)}<p><b>${t(o.say)}</b></p>${o.end ? `<i>→</i>${pic1({ pic: o.epic, say: o.end })}<p>${t(o.end)}</p>` : ''}</div>`).join('')}</div>`).join(''), onPaper(n.title), ACCSS);
 }
 
 /* ---------- 수업 화면 준비 ---------- */
