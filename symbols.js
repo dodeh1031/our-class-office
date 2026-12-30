@@ -90,9 +90,9 @@ function steps(text, title = '') {
   }
   return [];
 }
-function pages(text, title) { for (const [type, f] of [['film', scenes], ['story', story], ['steps', steps]]) { const list = f(text, title); if (list.length) return { type, list }; } return null; }
-const useKind = n => n.kind === 'mem' || n.kind === 'hub' || n.mem ? '' : board(n.text) ? 'board' : pages(n.text, n.title)?.type || '';
-const USE = { board: ['의사소통판', '그림판으로 보기'], steps: ['순서표', '그림 순서표로 보기'], story: ['이야기', '그림 이야기로 보기'], film: ['영상', '장면으로 보기'] };
+function pages(text, title) { for (const [type, f] of [['act', acList], ['film', scenes], ['story', story], ['steps', steps]]) { const list = f(text, title); if (list.length) return { type, list }; } return null; }
+const useKind = n => n.kind === 'mem' || n.kind === 'hub' || n.mem ? '' : acts(n.text).length ? 'act' : board(n.text) ? 'board' : pages(n.text, n.title)?.type || '';
+const USE = { board: ['의사소통판', '그림판으로 보기'], steps: ['순서표', '그림 순서표로 보기'], story: ['이야기', '그림 이야기로 보기'], film: ['영상', '장면으로 보기'], act: ['상황 연습', '상황 연습으로 보기'] };
 const openKind = id => { const n = box.saved.get(id), k = n && useKind(n); if (k === 'board') boardDlg(id); else if (k) playNote(id); };
 
 /* ---------- 낱말 그림 그리기 ---------- */

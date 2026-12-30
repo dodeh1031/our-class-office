@@ -11,9 +11,9 @@ const noStop = t => String(t || '').replace(/[.!?。\s]+$/, ''), shuffle = a => 
 // 문제로 쓸 수 있는 것. 듣고 고르기와 짝 맞추기는 그림이 있는 것만, 순서 맞추기는 세 장면부터
 function gameItems(n, type) {
   if (n.album) { const l = type === 'order' ? [] : wordShots().map(([k, x]) => ({ say: x.w, svg: '@' + k, word: true })); return l.length < 2 ? [] : l; }
-  const k = useKind(n); if (!k) return []; const b = k === 'board' && board(n.text);
+  const k = useKind(n); if (!k || k === 'act' && type === 'order') return []; const b = k === 'board' && board(n.text);
   if (type === 'order') { const l = b ? [] : pages(n.text, n.title).list.filter(x => x.say); return l.length < 3 ? [] : l.slice(0, 10).map(x => ({ say: x.say, svg: picFor(n, x) })); }
-  const all = b ? b.cells.filter(c => c && !(n.mask || []).includes(symWord(c.w))).map(c => ({ say: c.w, svg: symOf(c.w), word: true })) : pages(n.text, n.title).list.map(x => ({ say: x.say, svg: picFor(n, x) })), out = [];
+  const all = b ? b.cells.filter(c => c && !(n.mask || []).includes(symWord(c.w))).map(c => ({ say: c.w, svg: symOf(c.w), word: true })) : pages(n.text, n.title).list.filter(x => !x.k || x.k === 'opt').map(x => ({ say: x.say, svg: picFor(n, x) })), out = []; // 상황 연습에서는 고르는 방법만 문제로 낸다
   for (const x of all) if (x.say && x.svg && !out.some(y => norm(y.say) === norm(x.say) || y.svg === x.svg)) out.push(x);
   return out.length < 2 ? [] : out;
 }

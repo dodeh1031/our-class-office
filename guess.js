@@ -144,12 +144,12 @@ function gsClick({ o, s }) {
 // 누가 무엇의 힌트로 무엇을 골랐는지 남긴다. 맞고 틀림은 매기지 않는다
 const gsWhat = g => g.secret || (g.won && gsAt(g)?.w) || '마음속으로 정한 것';
 function gsKeep(g) { const l = S.live.quiz ||= []; for (const k of new Set(g.clues.map(c => c.k))) l.push({ k, w: gsWhat(g), c: g.clues.filter(c => c.k === k).map(c => gsClue(c)[0]) }); S.live.quiz = l.slice(-40); }
-const cleanQuiz = l => (Array.isArray(l) ? l : []).filter(isObj).map(x => x.g === 'ck' ? cleanCkOut(x) : x.g === 'ox' ? { k: x.k, g: 'ox', w: '○× 답하기', c: strs(Array.isArray(x.c) ? x.c : []).map(t => t.slice(0, 160)).slice(0, 20) } : ({ k: x.k, w: String(x.w || '').slice(0, 20), c: (Array.isArray(x.c) ? x.c : []).filter(t => typeof t === 'string').map(t => t.slice(0, 40)).slice(0, 10), ...(x.g === 'pal' && { g: 'pal', q: (Array.isArray(x.q) ? x.q : []).filter(t => typeof t === 'string').map(t => t.slice(0, 20)).slice(0, 6) }) })).filter(x => (x.k === 'all' || box.students.has(x.k)) && x.w && (x.c.length || x.n)).slice(-40);
+const cleanQuiz = l => (Array.isArray(l) ? l : []).filter(isObj).map(x => x.g === 'ck' ? cleanCkOut(x) : x.g === 'ox' || x.g === 'act' ? { k: x.k, g: x.g, w: x.g === 'ox' ? '○× 답하기' : ACT, c: strs(Array.isArray(x.c) ? x.c : []).map(t => t.slice(0, x.g === 'ox' ? 160 : 240)).slice(0, 20) } : ({ k: x.k, w: String(x.w || '').slice(0, 20), c: (Array.isArray(x.c) ? x.c : []).filter(t => typeof t === 'string').map(t => t.slice(0, 40)).slice(0, 10), ...(x.g === 'pal' && { g: 'pal', q: (Array.isArray(x.q) ? x.q : []).filter(t => typeof t === 'string').map(t => t.slice(0, 20)).slice(0, 6) }) })).filter(x => (x.k === 'all' || box.students.has(x.k)) && x.w && (x.c.length || x.n)).slice(-40);
 const gsOut = L => cleanQuiz(L?.quiz);
 function gsRows(list, rows) {
   const by = {}, all = ckJoin(cleanQuiz(list)); for (const x of all) if (!x.g) (by[x.k] ||= []).push(`${x.w}(${x.c.join(', ')})`);
   for (const [k, l] of Object.entries(by)) { const r = rows[k] ||= {}; r.memo = [r.memo, `AI 맞히기 놀이에서 고른 힌트: ${l.join(', ')}`].filter(Boolean).join('. ').slice(0, MEMO); }
-  for (const x of all) if (x.g) { const r = rows[x.k] ||= {}; r.memo = [r.memo, x.g === 'ox' ? oxMemo(x, MEMO - (r.memo?.length || 0) - 2) : x.g === 'ck' ? ckMemo(x, MEMO - (r.memo?.length || 0) - 2) : plMemo(x)].filter(Boolean).join('. ').slice(0, MEMO); } return rows;
+  for (const x of all) if (x.g) { const r = rows[x.k] ||= {}; r.memo = [r.memo, x.g === 'ox' ? oxMemo(x, MEMO - (r.memo?.length || 0) - 2) : x.g === 'ck' ? ckMemo(x, MEMO - (r.memo?.length || 0) - 2) : x.g === 'act' ? acMemo(x, MEMO - (r.memo?.length || 0) - 2) : plMemo(x)].filter(Boolean).join('. ').slice(0, MEMO); } return rows;
 }
 
 /* ---------- 수업 화면에 넣기 ---------- */
